@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AETERNO Wallet — Local Demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand" onclick="goHome()" role="button" tabindex="0">
+        <div class="logo-glow" aria-hidden></div>
+        <div>
+          <div class="brand-title">AETERNO Wallet</div>
+          <div class="brand-sub">Fast • Secure • Polished</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div id="guest-actions">
+          <button class="ghost" id="btnOpenRegister">Register</button>
+          <button class="ghost" id="btnOpenLogin">Login</button>
+        </div>
+        <div id="user-actions" class="hide">
+          <span id="topUserName" class="user-name"></span>
+          <button class="ghost" onclick="show('dashboard')">Dashboard</button>
+          <button class="ghost" onclick="logout()">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- Balance card (prominent) -->
+      <section class="balance-card" onclick="show('dashboard')" role="button">
+        <div class="balance-left">
+          <div class="bal-label">Wallet balance</div>
+          <div id="balance" class="bal-amount">—</div>
+          <div class="bal-note">Tap to manage your funds, pay anyone instantly</div>
+        </div>
+        <div class="balance-right">
+          <button class="primary" onclick="event.stopPropagation(); show('funds')">Add Funds</button>
+          <button class="outline" onclick="event.stopPropagation(); show('payment')">Pay</button>
+        </div>
+      </section>
+
+      <!-- HOME: big interactive cards -->
+      <section id="home" class="panel">
+        <div class="grid">
+          <div class="card big clickable" onclick="show('payment')">
+            <div class="card-title">Send Money</div>
+            <div class="card-sub">Send to any phone number — instant</div>
+            <div class="card-cta">Pay Now →</div>
+          </div>
+
+          <div class="card big clickable" onclick="show('funds')">
+            <div class="card-title">Add Funds</div>
+            <div class="card-sub">Top up your AETERNO wallet</div>
+            <div class="card-cta">Add →</div>
+          </div>
+
+          <div class="card small clickable" onclick="show('profile')">
+            <div class="card-title">Profile</div>
+            <div class="card-sub">Update name / mobile</div>
+          </div>
+
+          <div class="card small clickable" onclick="show('bank')">
+            <div class="card-title">Link Bank / Card</div>
+            <div class="card-sub">Securely save bank or card</div>
+          </div>
+
+          <div class="card small clickable" onclick="show('admin')">
+            <div class="card-title">Admin</div>
+            <div class="card-sub">User list & transaction reports</div>
+          </div>
+
+          <div class="card small clickable" onclick="show('history')">
+            <div class="card-title">Transactions</div>
+            <div class="card-sub">View recent transactions</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Register -->
+      <section id="register" class="panel hide">
+        <div class="panel-card">
+          <h3>Create your AETERNO account</h3>
+          <input id="regName" placeholder="Full name" />
+          <input id="regEmail" placeholder="Email" />
+          <input id="regMobile" placeholder="Mobile number" />
+          <div class="note">Password will be set to <strong>abc@123</strong></div>
+          <button class="primary" onclick="registerUser()">Create account</button>
+          <p id="regMsg" class="msg"></p>
+        </div>
+      </section>
+
+      <!-- Login -->
+      <section id="login" class="panel hide">
+        <div class="panel-card">
+          <h3>Welcome back</h3>
+          <input id="logEmail" placeholder="Email" />
+          <input id="logPassword" placeholder="Password" type="password" value="abc@123" />
+          <button class="primary" onclick="loginUser()">Login</button>
+          <p id="logMsg" class="msg"></p>
+        </div>
+      </section>
+
+      <!-- Dashboard (after login) -->
+      <section id="dashboard" class="panel hide">
+        <div class="panel-row">
+          <h3>Dashboard</h3>
+          <div class="mini-actions">
+            <button class="ghost" onclick="show('payment')">Pay</button>
+            <button class="ghost" onclick="show('funds')">Add Funds</button>
+            <button class="ghost" onclick="show('profile')">Profile</button>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="card medium">
+            <h4>Quick Pay</h4>
+            <input id="quickMobile" placeholder="Recipient mobile (e.g., 9876543210)" />
+            <input id="quickAmount" placeholder="Amount (₹)" />
+            <button class="primary" onclick="quickPay()">Send</button>
+            <p id="quickMsg" class="msg"></p>
+          </div>
+
+          <div class="card medium">
+            <h4>Balance</h4>
+            <div class="big-balance" id="dashboardBalance">—</div>
+            <div class="row">
+              <button class="primary" onclick="show('funds')">Top Up</button>
+              <button class="outline" onclick="show('history')">Transactions</button>
+            </div>
+          </div>
+
+          <div class="card medium">
+            <h4>Linked Accounts</h4>
+            <div id="linkedList" class="list small"></div>
+            <button class="ghost" onclick="show('bank')">Link new account</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Add Funds -->
+      <section id="funds" class="panel hide">
+        <div class="panel-card">
+          <h3>Add Funds to Wallet</h3>
+          <input id="fundAmount" placeholder="Amount (e.g., 500)" />
+          <button class="primary" onclick="addFunds()">Add Funds</button>
+          <p id="fundMsg" class="msg"></p>
+        </div>
+      </section>
+
+      <!-- Make Payment -->
+      <section id="payment" class="panel hide">
+        <div class="panel-card pay-card">
+          <div class="pay-avatar"><img src="https://cdn-icons-png.flaticon.com/512/10264/10264890.png" alt=""></div>
+          <h3>Send Money</h3>
+          <input id="payMobile" placeholder="Recipient mobile number (e.g., 9876543210)" class="pay-input" />
+          <input id="payAmount" placeholder="Amount (₹)" class="pay-input" />
+          <button class="gpay-btn" onclick="makePayment()">Send Money</button>
+          <p id="payMsg" class="msg"></p>
+        </div>
+      </section>
+
+      <!-- Link Bank/Card -->
+      <section id="bank" class="panel hide">
+        <div class="panel-card">
+          <h3>Link Bank / Card</h3>
+          <select id="accType"><option value="bank">Bank</option><option value="card">Card</option></select>
+          <input id="accNumber" placeholder="Account / Card number" />
+          <input id="accIFSC" placeholder="IFSC (bank only)" />
+          <input id="accExpiry" placeholder="Expiry (MM/YY) - card" />
+          <button class="primary" onclick="addAccount()">Link Account</button>
+          <p id="accMsg" class="msg"></p>
+        </div>
+      </section>
+
+      <!-- Profile -->
+      <section id="profile" class="panel hide">
+        <div class="panel-card">
+          <h3>Update Profile</h3>
+          <input id="upName" placeholder="Full name" />
+          <input id="upMobile" placeholder="Mobile number" />
+          <button class="primary" onclick="updateProfile()">Save changes</button>
+          <p id="upMsg" class="msg"></p>
+        </div>
+      </section>
+
+      <!-- Transactions history (simple) -->
+      <section id="history" class="panel hide">
+        <div class="panel-card">
+          <h3>Recent Transactions</h3>
+          <div id="txList" class="list"></div>
+        </div>
+      </section>
+
+      <!-- Admin -->
+      <section id="admin" class="panel hide">
+        <div class="panel-card">
+          <h3>Admin Panel</h3>
+          <div class="row">
+            <button class="primary" onclick="viewUsers()">View Users</button>
+            <button class="ghost" onclick="generateReport()">Generate Report</button>
+          </div>
+          <div id="userList" class="list"></div>
+          <div id="report" class="list" style="margin-top:12px;"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">© 2025 AETERNO Wallet — Local Demo</footer>
+  </div>
+
+  <div id="toast" class="toast hide"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
